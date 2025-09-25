@@ -1,76 +1,44 @@
 package com.example;
 
 import java.io.*;
+import java.net.ServerSocket;
 import java.net.Socket;
 
-public class ServerThreadHandler extends Thread {
+class ServerThreadHandler extends Thread {
+
     private Socket socket;
     private BufferedReader in;
     private BufferedWriter out;
-
+    private static ServerSocket server;
 
     public ServerThreadHandler(Socket socket) throws IOException {
         this.socket = socket;
         in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-        Server.story.print(out);
-
-        start(); // вызываем run()
+        start();
     }
 
     @Override
     public void run() {
-        String word;
         try {
-            word = in.readLine();
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            System.out.println("Server started");
+            while (true) {
+                System.out.println(in.readLine());
+            }
+
+        } catch (Exception e) {
+            System.err.println("Сервер не запустился" + e.getMessage());
+        } finally {
+            System.err.println("Попытка закрытия сокета сервера");
             try {
-                out.write(word + "\n");
-                out.flush();
-            } catch (IOException ignored) {
+                server.close();
+            } catch (IOException e) {
+                System.err.println("Сокет сервера закрылся неудачно" + e.getMessage());
             }
-            try {
-                while (true) {
-                    word = in.readLine();
-                    if (word.equals("stop")) {
-                        this.downService();
-                        break;
-                    }
-                    System.out.println("Echoing: " + word);
-                    Server.story.addStoryEl(word);
-                    for (ServerThreadHandler vr : Server.serverList) {
-                        vr.send(word);
-                    }
-                }
-            } catch (NullPointerException ignored) {
-            }
-
-
-        } catch (IOException e) {
-            this.downService();
-        }
-    }
-
-    private void send(String msg) {
-        try {
-            out.write(msg + "\n");
-            out.flush();
-        } catch (IOException ignored) {
-        }
-
-    }
-
-    private void downService() {
-        try {
-            if (!socket.isClosed()) {
-                socket.close();
-                in.close();
-                out.close();
-                for (ServerThreadHandler vr : Server.serverList) {
-                    if (vr.equals(this)) vr.interrupt();
-                    Server.serverList.remove(this);
-                }
-            }
-        } catch (IOException ignored) {
+            System.err.println("Сервер закрылся");
         }
     }
 }
+
+
