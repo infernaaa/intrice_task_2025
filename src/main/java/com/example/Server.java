@@ -7,10 +7,10 @@ import java.util.LinkedList;
 
 public class Server extends Thread {
     private static final int PORT = 8080;
-    private static LinkedList<ServerThreadHandler> serverList;
-    private static SessionStorage story;
-    private static Socket socket;
-    private static ServerSocket serverSocket;
+    private Socket socket;
+    private ServerSocket serverSocket;
+    private LinkedList<ServerThreadHandler> serverList;
+    private SessionStorage story;
 
     public Server() {
         serverList = new LinkedList<>();
